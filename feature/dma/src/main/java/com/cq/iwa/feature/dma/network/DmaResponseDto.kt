@@ -115,3 +115,55 @@ data class DmaFlowDetailDto(
     val key: DmaPageKeyDto = DmaPageKeyDto(),
     val value: List<DmaFlowDayDto> = emptyList(),
 )
+
+@Serializable
+data class DmaOptionDto(
+    val label: String = "",
+    val value: Long = 0,
+)
+
+@Serializable
+data class DmaContrastPointDto(
+    val trendItemLabel: String = "",
+    val trendItemValueA: Double? = null,
+    val trendItemValueB: Double? = null,
+)
+
+@Serializable
+data class DmaContrastTrendDto(
+    val labelName: String = "",
+    val labelA: String = "",
+    val labelB: String = "",
+    val labelTrend: String = "",
+    val unit: String = "",
+    val items: List<DmaContrastPointDto> = emptyList(),
+)
+
+@Serializable
+data class DmaContrastDetailRowDto(
+    val trendItemLabel: String = "",
+    val trendItemValueA: Double? = null,
+    val trendItemValueB: Double? = null,
+    val gapValue: Double? = null,
+    val averageRate: Double? = null,
+)
+
+@Serializable
+data class DmaContrastPageDto(
+    val key: DmaPageKeyDto = DmaPageKeyDto(),
+    val value: List<DmaContrastDetailRowDto> = emptyList(),
+)
+
+@Serializable
+data class DmaContrastDetailDto(
+    val labelName: String = "",
+    val labelA: String = "",
+    val labelB: String = "",
+    val labelTrend: String = "",
+    val unit: String = "",
+    val averageValueA: Double? = null,
+    val averageValueB: Double? = null,
+    val averageGapValue: Double? = null,
+    val averageRate: Double? = null,
+    val results: DmaContrastPageDto = DmaContrastPageDto(),
+)

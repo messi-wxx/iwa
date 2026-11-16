@@ -183,14 +183,50 @@ data class DmaDetailUi(
     val historyHasMore: Boolean = false,
 )
 
+data class DmaCompareOption(
+    val id: Long,
+    val name: String,
+)
+
+data class DmaCompareRow(
+    val label: String,
+    val valueA: String,
+    val valueB: String,
+    val gap: String,
+    val rate: String,
+    val tone: DmaValueTone = DmaValueTone.DEFAULT,
+)
+
 data class DmaCompareUi(
     val mode: DmaCompareMode = DmaCompareMode.COMPARE,
     val metric: DmaMetric = DmaMetric.SUPPLY,
+    val leftId: Long = 0,
+    val rightId: Long = 0,
     val leftName: String = "",
     val rightName: String = "",
+    val options: List<DmaCompareOption> = emptyList(),
+    val days: Int? = 7,
     val start: String = "",
     val end: String = "",
     val compareStart: String = "",
     val compareEnd: String = "",
-    val partitions: List<DmaPartitionUi> = emptyList(),
+    val years: List<Int> = emptyList(),
+    val year: Int = 0,
+    val yearA: Int = 0,
+    val yearB: Int = 0,
+    val showChart: Boolean = true,
+    val caption: String = "",
+    val headerA: String = "A",
+    val headerB: String = "B",
+    val chartLabels: List<String> = emptyList(),
+    val lineNameA: String = "",
+    val lineNameB: String = "",
+    val lineA: List<Float> = emptyList(),
+    val lineB: List<Float> = emptyList(),
+    val rows: List<DmaCompareRow> = emptyList(),
+    val summaryA: String = "",
+    val summaryB: String = "",
+    val summaryGap: String = "",
+    val summaryRate: String = "",
+    val listHasMore: Boolean = false,
 )

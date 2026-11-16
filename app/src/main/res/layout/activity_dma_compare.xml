@@ -52,110 +52,388 @@
                 android:text="@string/dma_yoy_title"
                 android:textSize="@dimen/_12ssp" />
         </LinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
 
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/_16sdp"
-            android:paddingBottom="@dimen/_16sdp">
+            android:layout_marginEnd="@dimen/_8sdp"
+            android:background="@drawable/bg_dma_pill"
+            android:orientation="horizontal"
+            android:padding="@dimen/_2sdp"
+            app:layout_constraintBottom_toBottomOf="@id/btnBack"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnBack">
+
+            <TextView
+                android:id="@+id/tabChart"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_28sdp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:text="@string/dma_view_chart"
+                android:textSize="@dimen/_12ssp" />
+
+            <TextView
+                android:id="@+id/tabList"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/_28sdp"
+                android:layout_marginStart="@dimen/_2sdp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/_12sdp"
+                android:text="@string/dma_view_list"
+                android:textSize="@dimen/_12ssp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="@dimen/_210sdp"
+            android:layout_height="match_parent"
+            android:background="@color/white"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:orientation="vertical"
+                android:padding="@dimen/_10sdp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dma_side_parts"
+                    android:textColor="@color/text_hint"
+                    android:textSize="@dimen/_11ssp" />
 
                 <TextView
                     android:id="@+id/tvLeft"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/_36sdp"
-                    android:layout_marginEnd="@dimen/_8sdp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_32sdp"
+                    android:layout_marginTop="@dimen/_6sdp"
                     android:background="@drawable/bg_soft_button"
+                    android:ellipsize="end"
                     android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/_8sdp"
                     android:text="@string/dma_pick_partition"
                     android:textColor="@color/primary"
-                    android:textSize="@dimen/_13ssp" />
+                    android:textSize="@dimen/_12ssp" />
 
                 <TextView
                     android:id="@+id/tvRight"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/_36sdp"
-                    android:layout_weight="1"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_32sdp"
+                    android:layout_marginTop="@dimen/_6sdp"
                     android:background="@drawable/bg_soft_button"
+                    android:ellipsize="end"
                     android:gravity="center"
+                    android:maxLines="1"
+                    android:paddingHorizontal="@dimen/_8sdp"
                     android:text="@string/dma_pick_partition"
                     android:textColor="@color/primary"
-                    android:textSize="@dimen/_13ssp" />
-            </LinearLayout>
+                    android:textSize="@dimen/_12ssp" />
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/metricRow"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal" />
-            </HorizontalScrollView>
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:text="@string/dma_side_metric"
+                    android:textColor="@color/text_hint"
+                    android:textSize="@dimen/_11ssp" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/metricRow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_12sdp"
+                    android:text="@string/dma_side_range"
+                    android:textColor="@color/text_hint"
+                    android:textSize="@dimen/_11ssp" />
+
+                <HorizontalScrollView
+                    android:id="@+id/presetRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/chipDays7"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_days_7" />
+
+                        <TextView
+                            android:id="@+id/chipDays15"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_days_15" />
+
+                        <TextView
+                            android:id="@+id/chipDays30"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_days_30" />
+
+                        <TextView
+                            android:id="@+id/chipDaysCustom"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_days_custom" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <HorizontalScrollView
+                    android:id="@+id/yearRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/chipYear0"
+                            style="@style/DmaChip" />
+
+                        <TextView
+                            android:id="@+id/chipYear1"
+                            style="@style/DmaChip" />
+
+                        <TextView
+                            android:id="@+id/chipYear2"
+                            style="@style/DmaChip" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <HorizontalScrollView
+                    android:id="@+id/yoyPresetRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:scrollbars="none"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/chipYoy7"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_yoy_7" />
+
+                        <TextView
+                            android:id="@+id/chipYoy30"
+                            style="@style/DmaChip"
+                            android:text="@string/dma_yoy_30" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <LinearLayout
+                    android:id="@+id/yoyYearBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/dma_period_a"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/_12ssp" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_4sdp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/chipYearA0"
+                                style="@style/DmaChip" />
+
+                            <TextView
+                                android:id="@+id/chipYearA1"
+                                style="@style/DmaChip" />
+
+                            <TextView
+                                android:id="@+id/chipYearA2"
+                                style="@style/DmaChip" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_6sdp"
+                        android:text="@string/dma_period_b"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="@dimen/_12ssp" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/_4sdp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/chipYearB0"
+                                style="@style/DmaChip" />
+
+                            <TextView
+                                android:id="@+id/chipYearB1"
+                                style="@style/DmaChip" />
+
+                            <TextView
+                                android:id="@+id/chipYearB2"
+                                style="@style/DmaChip" />
+                        </LinearLayout>
+                    </HorizontalScrollView>
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvRangeLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:text="@string/dma_base_period"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/_12ssp" />
+
+                <include
+                    android:id="@+id/baseRange"
+                    layout="@layout/include_inst_date_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp" />
+
+                <TextView
+                    android:id="@+id/tvCompareLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:text="@string/dma_compare_period"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/compareRange"
+                    layout="@layout/include_inst_date_range"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:background="@color/dma_row_line" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:padding="@dimen/_8sdp">
 
             <TextView
-                android:id="@+id/tvRangeLabel"
+                android:id="@+id/tvCaption"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:text="@string/dma_base_period"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/_12ssp" />
-
-            <include
-                android:id="@+id/baseRange"
-                layout="@layout/include_inst_date_range"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_4sdp" />
-
-            <TextView
-                android:id="@+id/tvCompareLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_8sdp"
-                android:text="@string/dma_compare_period"
-                android:textColor="@color/text_secondary"
-                android:textSize="@dimen/_12ssp"
-                android:visibility="gone" />
-
-            <include
-                android:id="@+id/compareRange"
-                layout="@layout/include_inst_date_range"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/_4sdp"
-                android:visibility="gone" />
+                android:textColor="@color/text_hint"
+                android:textSize="@dimen/_11ssp" />
 
             <com.github.mikephil.charting.charts.LineChart
                 android:id="@+id/chart"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/_160sdp"
-                android:layout_marginTop="@dimen/_8sdp" />
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:layout_weight="1" />
+
+            <LinearLayout
+                android:id="@+id/listPanel"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_meter_card"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <include
+                    android:id="@+id/listHeader"
+                    layout="@layout/item_dma_compare_row" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
+                <include
+                    android:id="@+id/summaryRow"
+                    layout="@layout/item_dma_compare_row" />
+
+                <TextView
+                    android:id="@+id/btnLoadMore"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_32sdp"
+                    android:gravity="center"
+                    android:text="@string/dma_load_more"
+                    android:textColor="@color/primary"
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <TextView
+                android:id="@+id/tvEmpty"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="0dp"
+                android:layout_weight="1"
                 android:gravity="center"
-                android:padding="@dimen/_8sdp"
                 android:text="@string/dma_chart_empty"
                 android:textColor="@color/text_secondary"
-                android:textSize="@dimen/_12ssp" />
+                android:textSize="@dimen/_12ssp"
+                android:visibility="gone" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
 </LinearLayout>

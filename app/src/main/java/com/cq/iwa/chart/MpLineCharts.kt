@@ -92,7 +92,7 @@ object MpLineCharts {
             }
         }
         chart.data = LineData(dataSet)
-        val markerView = ChartMarkerView(chart.context, R.layout.chart_marker, points)
+        val markerView = ChartMarkerView.fromPoints(chart.context, R.layout.chart_marker, points)
         markerView.chartView = chart
         chart.marker = markerView
         chart.invalidate()
@@ -117,8 +117,13 @@ object MpLineCharts {
         chart.axisLeft.axisMinimum = 0f
         chart.axisRight.isEnabled = dualAxis
         if (dualAxis) chart.axisRight.axisMinimum = 0f
-        val sets = lines.mapIndexed { index, (name, values) ->
-            val entries = labels.indices.map { Entry(it.toFloat(), values.getOrElse(it) { 0f }) }
+        val sets = lines.mapIndexedNotNull { index, (name, values) ->
+            val hasGap = values.any { it.isNaN() }
+            val entries = labels.indices.mapNotNull { pointIndex ->
+                val y = values.getOrNull(pointIndex) ?: return@mapNotNull null
+                if (y.isNaN()) null else Entry(pointIndex.toFloat(), y)
+            }
+            if (entries.isEmpty()) return@mapIndexedNotNull null
             LineDataSet(entries, name).apply {
                 val colorInt = colors.getOrElse(index) { Color.parseColor("#2196F3") }
                 color = colorInt
@@ -127,13 +132,22 @@ object MpLineCharts {
                 circleRadius = 2f
                 setDrawCircleHole(false)
                 setDrawValues(false)
-                mode = LineDataSet.Mode.CUBIC_BEZIER
+                mode = if (hasGap || entries.size < 3) {
+                    LineDataSet.Mode.LINEAR
+                } else {
+                    LineDataSet.Mode.CUBIC_BEZIER
+                }
                 axisDependency = if (dualAxis && index > 0) {
                     com.github.mikephil.charting.components.YAxis.AxisDependency.RIGHT
                 } else {
                     com.github.mikephil.charting.components.YAxis.AxisDependency.LEFT
                 }
             }
+        }
+        if (sets.isEmpty()) {
+            chart.clear()
+            chart.invalidate()
+            return
         }
         val labelStep = if (labels.size <= 12) 1 else (labels.size / 6).coerceAtLeast(1)
         chart.xAxis.setLabelCount(labels.size.coerceAtMost(12), false)
@@ -147,10 +161,18 @@ object MpLineCharts {
             }
         }
         chart.data = LineData(sets)
-        val markerPoints = labels.mapIndexed { index, label ->
-            MpLinePoint(label, lines.first().second.getOrElse(index) { 0f })
+        val markerSnapshots = labels.mapIndexed { index, label ->
+            MpMarkerSnapshot(
+                label = label,
+                series = lines.map { (name, values) ->
+                    MpMarkerSeriesValue(
+                        name = name,
+                        value = values.getOrElse(index) { Float.NaN },
+                    )
+                },
+            )
         }
-        val markerView = ChartMarkerView(chart.context, R.layout.chart_marker, markerPoints)
+        val markerView = ChartMarkerView(chart.context, R.layout.chart_marker, markerSnapshots)
         markerView.chartView = chart
         chart.marker = markerView
         chart.invalidate()

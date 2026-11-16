@@ -15,10 +15,12 @@ internal fun List<DmaTrendSeriesDto>.toChartLines(): Pair<List<String>, List<Dma
         }
     }
     val lines = map { series ->
-        val byLabel = series.items.associate { it.trendItemLabel to (it.trendItemValue ?: 0.0).toFloat() }
+        val byLabel = series.items.associate { item ->
+            item.trendItemLabel to item.trendItemValue?.toFloat()
+        }
         DmaChartLine(
             name = series.name.ifBlank { "趋势" },
-            values = rawLabels.map { byLabel[it] ?: 0f },
+            values = rawLabels.map { label -> byLabel[label] ?: Float.NaN },
         )
     }
     return rawLabels.map { axisLabel(it, monthly = false) } to lines

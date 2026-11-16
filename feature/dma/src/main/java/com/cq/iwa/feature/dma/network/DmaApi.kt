@@ -15,6 +15,9 @@ interface DmaApi {
     @GET("dma/v3/AppService/Subarea/Parent")
     suspend fun parent(): Response<List<DmaParentDto>>
 
+    @GET("dma/v3/AppService/Subarea/Options")
+    suspend fun options(): Response<List<DmaOptionDto>>
+
     @GET("dma/v3/AppService/Subarea/List")
     suspend fun list(
         @Query("FilterText") filterText: String? = null,
@@ -100,4 +103,312 @@ interface DmaApi {
         @Query("subareaId") subareaId: Long,
         @Query("readDate") readDate: String,
     ): Response<List<DmaDeviceFlowDto>>
+
+    @GET("dma/v3/AppService/SubareaContrast/FlowTrend")
+    suspend fun contrastFlowTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/FlowDetail")
+    suspend fun contrastFlowDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NightFlowTrend")
+    suspend fun contrastNightFlowTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NightFlowDetail")
+    suspend fun contrastNightFlowDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/MinNightFlowTrend")
+    suspend fun contrastMinNightFlowTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/MinNightFlowDetail")
+    suspend fun contrastMinNightFlowDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NightFlowRateTrend")
+    suspend fun contrastNightFlowRateTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NightFlowRateDetail")
+    suspend fun contrastNightFlowRateDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/KLRateTrend")
+    suspend fun contrastKlRateTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/KLRateDetail")
+    suspend fun contrastKlRateDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/ELFlowTrend")
+    suspend fun contrastElFlowTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/ELFlowDetail")
+    suspend fun contrastElFlowDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("beginDate") beginDate: String,
+        @Query("endDate") endDate: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/LeakageRateTrend")
+    suspend fun contrastLeakageRateTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("year") year: Int,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/LeakageRateDetail")
+    suspend fun contrastLeakageRateDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("year") year: Int,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NRWRateTrend")
+    suspend fun contrastNrwRateTrend(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("year") year: Int,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaContrast/NRWRateDetail")
+    suspend fun contrastNrwRateDetail(
+        @Query("subareaId1") subareaId1: Long,
+        @Query("subareaId2") subareaId2: Long,
+        @Query("year") year: Int,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/FlowTrend")
+    suspend fun yoyFlowTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/FlowDetail")
+    suspend fun yoyFlowDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NightFlowTrend")
+    suspend fun yoyNightFlowTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NightFlowDetail")
+    suspend fun yoyNightFlowDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/MinNightFlowTrend")
+    suspend fun yoyMinNightFlowTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/MinNightFlowDetail")
+    suspend fun yoyMinNightFlowDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NightFlowRateTrend")
+    suspend fun yoyNightFlowRateTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NightFlowRateDetail")
+    suspend fun yoyNightFlowRateDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/KLRateTrend")
+    suspend fun yoyKlRateTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/KLRateDetail")
+    suspend fun yoyKlRateDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/ELFlowTrend")
+    suspend fun yoyElFlowTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/ELFlowDetail")
+    suspend fun yoyElFlowDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("beginDate1") beginDate1: String,
+        @Query("endDate1") endDate1: String,
+        @Query("beginDate2") beginDate2: String,
+        @Query("endDate2") endDate2: String,
+        @Query("PageSize") pageSize: Int? = null,
+        @Query("CurrentPage") currentPage: Int? = null,
+        @Query("PageTotal") pageTotal: Int? = null,
+        @Query("ExtraInfo") extraInfo: String? = null,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/LeakageRateTrend")
+    suspend fun yoyLeakageRateTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("year1") year1: Int,
+        @Query("year2") year2: Int,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/LeakageRateDetail")
+    suspend fun yoyLeakageRateDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("year1") year1: Int,
+        @Query("year2") year2: Int,
+    ): Response<DmaContrastDetailDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NRWRateTrend")
+    suspend fun yoyNrwRateTrend(
+        @Query("subareaId") subareaId: Long,
+        @Query("year1") year1: Int,
+        @Query("year2") year2: Int,
+    ): Response<DmaContrastTrendDto>
+
+    @GET("dma/v3/AppService/SubareaYearOnYear/NRWRateDetail")
+    suspend fun yoyNrwRateDetail(
+        @Query("subareaId") subareaId: Long,
+        @Query("year1") year1: Int,
+        @Query("year2") year2: Int,
+    ): Response<DmaContrastDetailDto>
 }
