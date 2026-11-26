@@ -30,6 +30,7 @@ class DmaCompareViewModel @Inject constructor(
     private var requestToken = 0
     private var requestJob: Job? = null
     private var detailPage = 1
+    private var detailReady = false
 
     private val _ui = MutableStateFlow(DmaCompareUi())
     val ui: StateFlow<DmaCompareUi> = _ui.asStateFlow()
@@ -149,6 +150,7 @@ class DmaCompareViewModel @Inject constructor(
     fun setShowChart(showChart: Boolean) {
         if (_ui.value.showChart == showChart) return
         _ui.value = _ui.value.copy(showChart = showChart)
+        if (!showChart && !detailReady) loadDetailOnly()
     }
 
     fun selectOption(left: Boolean, option: DmaCompareOption) {
@@ -169,13 +171,14 @@ class DmaCompareViewModel @Inject constructor(
     }
 
     fun loadMore() {
-        if (!_ui.value.listHasMore || _ui.value.yearly()) return
+        if (_ui.value.showChart || !_ui.value.listHasMore || _ui.value.yearly()) return
         detailPage += 1
-        reload(append = true)
+        loadDetailOnly(append = true)
     }
 
-    private fun reload(append: Boolean = false) {
-        if (!append) detailPage = 1
+    private fun reload() {
+        detailPage = 1
+        detailReady = false
         val token = ++requestToken
         requestJob?.cancel()
         if (!canQuery()) {
@@ -189,10 +192,33 @@ class DmaCompareViewModel @Inject constructor(
             )
             return
         }
+        val includeDetail = !_ui.value.showChart
+        if (!includeDetail) {
+            _ui.value = _ui.value.copy(rows = emptyList(), listHasMore = false)
+        }
         showLoading()
         requestJob = viewModelScope.launch {
             try {
-                if (!append) loadTrend(token)
+                loadTrend(token)
+                if (includeDetail) loadDetail(token, append = false)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (token == requestToken) showToast(e.message ?: "加载失败")
+            } finally {
+                if (token == requestToken) hideLoading()
+            }
+        }
+    }
+
+    private fun loadDetailOnly(append: Boolean = false) {
+        if (!append) detailPage = 1
+        val token = ++requestToken
+        requestJob?.cancel()
+        if (!canQuery()) return
+        showLoading()
+        requestJob = viewModelScope.launch {
+            try {
                 loadDetail(token, append)
             } catch (e: CancellationException) {
                 throw e
@@ -220,7 +246,10 @@ class DmaCompareViewModel @Inject constructor(
 
     private suspend fun loadDetail(token: Int, append: Boolean) {
         when (val result = withContext(ioDispatcher) { requestDetail() }) {
-            is ApiResult.Success -> if (token == requestToken) publishDetail(result.data, append)
+            is ApiResult.Success -> if (token == requestToken) {
+                publishDetail(result.data, append)
+                detailReady = true
+            }
             is ApiResult.Error -> if (token == requestToken) showToast(result.message.ifBlank { "加载失败" })
         }
     }

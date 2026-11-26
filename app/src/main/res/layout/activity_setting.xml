@@ -313,7 +313,45 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/_6sdp"
                     android:textColor="@color/text_secondary"
-                    android:textSize="@dimen/_12ssp"/>
+                    android:textSize="@dimen/_12ssp"
+                    android:visibility="gone"/>
+
+                <ImageView
+                    android:layout_width="@dimen/_18sdp"
+                    android:layout_height="@dimen/_18sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron_right" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="@dimen/_46sdp"
+                android:background="@color/divider" />
+
+            <LinearLayout
+                android:id="@+id/rowManual"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_52sdp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/_12sdp">
+
+                <ImageView
+                    android:layout_width="@dimen/_22sdp"
+                    android:layout_height="@dimen/_22sdp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_setting_manual" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/_12sdp"
+                    android:layout_weight="1"
+                    android:text="@string/settings_manual"
+                    android:textColor="@color/navy"
+                    android:textSize="@dimen/_15ssp" />
 
                 <ImageView
                     android:layout_width="@dimen/_18sdp"

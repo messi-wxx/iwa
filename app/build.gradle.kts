@@ -14,8 +14,8 @@ android {
         applicationId = "com.cq.iwa"
         minSdk = 24
         targetSdk = 34
-        versionCode = 202611021
-        versionName = "v1.0.0"
+        versionCode = 1
+        versionName = "v202611252"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["JPUSH_PKGNAME"] = "com.cq.iwa"
         manifestPlaceholders["JPUSH_APPKEY"] = "359b5e18ce73e66d5ff95181"

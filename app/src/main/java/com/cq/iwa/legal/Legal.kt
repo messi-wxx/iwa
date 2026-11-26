@@ -23,6 +23,7 @@ object Legal {
                 context = context,
                 title = context.getString(R.string.privacy_policy_title),
                 url = PRIVACY_URL,
+                hidePageTitle = true,
             ),
         )
     }

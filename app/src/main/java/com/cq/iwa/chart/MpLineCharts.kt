@@ -61,6 +61,7 @@ object MpLineCharts {
     }
 
     fun bind(chart: LineChart, title: String, points: List<MpLinePoint>) {
+        chart.highlightValues(null)
         if (points.isEmpty()) {
             chart.clear()
             chart.invalidate()
@@ -105,6 +106,7 @@ object MpLineCharts {
         colors: List<Int>,
         dualAxis: Boolean = false,
     ) {
+        chart.highlightValues(null)
         if (labels.isEmpty() || lines.isEmpty()) {
             chart.clear()
             chart.axisRight.isEnabled = false
@@ -145,6 +147,7 @@ object MpLineCharts {
             }
         }
         if (sets.isEmpty()) {
+            chart.highlightValues(null)
             chart.clear()
             chart.invalidate()
             return

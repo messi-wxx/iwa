@@ -11,6 +11,7 @@ import com.cq.iwa.R
 import com.cq.iwa.core.dialog.IwaDialogs
 import com.cq.iwa.core.ui.ext.collectUiState
 import com.cq.iwa.databinding.ActivitySettingBinding
+import com.cq.iwa.legal.WebPageActivity
 import com.cq.iwa.login.LoginActivity
 import com.cq.iwa.login.ResetPasswordActivity
 import com.cq.iwa.update.AppUpdateHelper
@@ -68,6 +69,16 @@ class SettingActivity : IwaBaseActivity<ActivitySettingBinding>() {
 
         binding.rowCheckUpdate.setOnClickListener {
             viewModel.checkApkVersion()
+        }
+
+        binding.rowManual.setOnClickListener {
+            startActivity(
+                WebPageActivity.intent(
+                    context = this,
+                    title = getString(R.string.settings_manual),
+                    url = "file:///android_asset/InstructionManual.html",
+                ),
+            )
         }
 
         binding.rowAbout.setOnClickListener {
