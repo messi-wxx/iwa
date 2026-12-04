@@ -32,6 +32,6 @@ object DmaNetworkModule {
 
     @Provides
     @Singleton
-    fun provideDmaApi(@Named("dmaRetrofit") retrofit: Retrofit): DmaApi =
+    fun provideDmaApi(retrofit: Retrofit): DmaApi =
         retrofit.create(DmaApi::class.java)
 }

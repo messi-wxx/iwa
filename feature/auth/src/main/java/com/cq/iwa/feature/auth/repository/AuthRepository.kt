@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Named
 import javax.inject.Singleton
@@ -61,6 +62,7 @@ class AuthRepository @Inject constructor(
         customerCode: String,
         password: String,
     ) = withContext(ioDispatcher) {
+        val storedCustomerCode = customerCode.lowercase(Locale.ROOT)
         userDao.clearCurrentUserFlag()
         val entity = UserEntity(
             state = dto.state,
@@ -68,19 +70,19 @@ class AuthRepository @Inject constructor(
             code = dto.code,
             token = dto.token,
             customer = dto.customer,
-            customerCode = customerCode,
+            customerCode = storedCustomerCode,
             password = password,
             menuJson = dto.menu?.let { json.encodeToString(it) },
             currentUser = true,
         )
-        val existing = userDao.findByAccount(customerCode, dto.code)
+        val existing = userDao.findByAccount(storedCustomerCode, dto.code)
         if (existing == null) {
             userDao.insert(entity)
         } else {
             userDao.update(entity.copy(id = existing.id))
         }
         sessionStore.saveToken(dto.token)
-        sessionStore.saveCustomerCode(customerCode)
+        sessionStore.saveCustomerCode(storedCustomerCode)
         sessionStore.saveUserCode(dto.code)
     }
 
