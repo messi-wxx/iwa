@@ -28,6 +28,7 @@ data class BookListUi(
     val selecting: Boolean,
     val includeNetMeter: Boolean,
     val books: List<BookItemUi>,
+    val canEnterSelect: Boolean = false,
     val tick: Int = 0,
 )
 

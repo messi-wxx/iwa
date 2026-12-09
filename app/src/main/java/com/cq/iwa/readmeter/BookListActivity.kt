@@ -77,9 +77,9 @@ class BookListActivity : IwaBaseActivity<ActivityBookListBinding>() {
             val state = viewModel.uiState.value
             val data = (state as? UiState.Success)?.data
             when {
-                state is UiState.Empty || data?.books.isNullOrEmpty() -> viewModel.refreshCatalog()
                 data?.selecting == true -> viewModel.syncSelected()
-                else -> viewModel.toggleSelectMode(true)
+                data?.canEnterSelect == true -> viewModel.toggleSelectMode(true)
+                else -> viewModel.refreshCatalog()
             }
         }
         binding.btnSelectAll.setOnClickListener { viewModel.toggleAll() }
@@ -288,11 +288,9 @@ private class BookAdapter(
         } else {
             ctx.getString(R.string.readmeter_not_downloaded)
         }
-        holder.binding.tvState.text = if (item.taskState == 1) {
-            ctx.getString(R.string.readmeter_done)
-        } else {
-            ctx.getString(R.string.readmeter_in_progress)
-        }
+        val done = item.taskState == 1
+        holder.binding.tvState.isVisible = !done
+        holder.binding.tvState.text = ctx.getString(R.string.readmeter_in_progress)
         holder.binding.cbSelect.isVisible = selecting
         holder.binding.cbSelect.setOnCheckedChangeListener(null)
         holder.binding.cbSelect.isChecked = item.selected

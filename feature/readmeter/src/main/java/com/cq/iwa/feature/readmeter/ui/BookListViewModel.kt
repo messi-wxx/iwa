@@ -41,49 +41,47 @@ class BookListViewModel @Inject constructor(
         includeNetMeter = false,
         books = emptyList(),
     )
+    private var sourceBooks = emptyList<BookItemUi>()
 
     fun load(selectMode: Boolean? = null) {
-        launchUiState(_uiState, isEmpty = { it.books.isEmpty() }) {
+        launchUiState(_uiState, isEmpty = { it.books.isEmpty() && !it.canEnterSelect }) {
             val platform = repository.platform()
-            val books = repository.queryBooks().map { it.toUi() }
-            current = current.copy(
-                platform = platform.key,
-                isBcp = platform == MeterPlatform.BCP,
-                selecting = when {
-                    books.isEmpty() -> false
-                    selectMode != null -> selectMode
-                    else -> current.selecting
-                },
-                books = books,
-                tick = current.tick + 1,
-            )
+            val selecting = selectMode ?: current.selecting
+            sourceBooks = repository.queryBooks().map { entity ->
+                val selected = selecting && sourceBooks.any { it.taskId == entity.taskId && it.selected }
+                entity.toUi().copy(selected = selected)
+            }
+            publish(platform, selecting)
             current
         }
     }
 
     fun toggleSelectMode(enabled: Boolean) {
         val data = (_uiState.value as? UiState.Success)?.data ?: return
-        current = data.copy(
-            selecting = enabled,
-            books = data.books.map { it.copy(selected = if (enabled) it.selected else false) },
-        )
+        if (!enabled) {
+            sourceBooks = sourceBooks.map { it.copy(selected = false) }
+        }
+        publish(MeterPlatform.fromConfig(data.platform), enabled && data.canEnterSelect)
         _uiState.value = UiState.Success(current)
     }
 
     fun toggleBook(taskId: String) {
-        val data = (_uiState.value as? UiState.Success)?.data ?: return
-        current = data.copy(
-            books = data.books.map {
-                if (it.taskId == taskId) it.copy(selected = !it.selected) else it
-            },
-        )
+        if ((_uiState.value as? UiState.Success)?.data == null) return
+        sourceBooks = sourceBooks.map {
+            if (it.taskId == taskId) it.copy(selected = !it.selected) else it
+        }
+        publish(MeterPlatform.fromConfig(current.platform), current.selecting)
         _uiState.value = UiState.Success(current)
     }
 
     fun toggleAll() {
         val data = (_uiState.value as? UiState.Success)?.data ?: return
-        val allSelected = data.books.all { it.selected }
-        current = data.copy(books = data.books.map { it.copy(selected = !allSelected) })
+        val visibleIds = data.books.map { it.taskId }.toSet()
+        val allSelected = data.books.isNotEmpty() && data.books.all { it.selected }
+        sourceBooks = sourceBooks.map {
+            if (it.taskId in visibleIds) it.copy(selected = !allSelected) else it
+        }
+        publish(MeterPlatform.fromConfig(data.platform), data.selecting)
         _uiState.value = UiState.Success(current)
     }
 
@@ -167,6 +165,25 @@ class BookListViewModel @Inject constructor(
             }
             onResult(list)
         }
+    }
+
+    private fun publish(platform: MeterPlatform, selecting: Boolean) {
+        val isBcp = platform == MeterPlatform.BCP
+        val visible = if (isBcp) {
+            sourceBooks
+        } else {
+            sourceBooks.filter { it.taskState != 1 && (selecting || it.total > 0) }
+        }
+        val canEnterSelect = if (isBcp) sourceBooks.isNotEmpty() else sourceBooks.any { it.taskState != 1 }
+        current = current.copy(
+            platform = platform.key,
+            isBcp = isBcp,
+            selecting = selecting && canEnterSelect,
+            includeNetMeter = current.includeNetMeter,
+            books = visible,
+            canEnterSelect = canEnterSelect,
+            tick = current.tick + 1,
+        )
     }
 
     private suspend fun MeterBookEntity.toUi(): BookItemUi {

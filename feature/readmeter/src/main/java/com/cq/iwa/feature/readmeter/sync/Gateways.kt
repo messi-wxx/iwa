@@ -8,8 +8,10 @@ import com.cq.iwa.feature.readmeter.network.MeterApi
 import com.cq.iwa.feature.readmeter.network.MeterDto
 import com.cq.iwa.feature.readmeter.network.MeterExtInfoDto
 import com.cq.iwa.feature.readmeter.network.ReadModelDto
+import retrofit2.Response
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 
 @Singleton
 class EdcGateway @Inject constructor(
@@ -17,7 +19,7 @@ class EdcGateway @Inject constructor(
 ) : MeterPlatformGateway {
 
     override suspend fun fetchBooks(readName: String): ApiResult<List<BookDto>> =
-        ApiExceptionHandler.safeApiCall { api.getEdcBooks(readName) }
+        apiCallHttp200 { api.getEdcBooks(readName) }
 
     override suspend fun fetchMeters(
         taskId: String,
@@ -41,7 +43,7 @@ class ItWaterGateway @Inject constructor(
 ) : MeterPlatformGateway {
 
     override suspend fun fetchBooks(readName: String): ApiResult<List<BookDto>> =
-        ApiExceptionHandler.safeApiCall { api.getItWaterBooks(readName) }
+        apiCallHttp200 { api.getItWaterBooks(readName) }
 
     override suspend fun fetchMeters(
         taskId: String,
@@ -70,7 +72,7 @@ class BcpGateway @Inject constructor(
 ) : MeterPlatformGateway {
 
     override suspend fun fetchBooks(readName: String): ApiResult<List<BookDto>> =
-        ApiExceptionHandler.safeApiCall { api.getBcpBooks(readName) }
+        apiCallHttp200 { api.getBcpBooks(readName) }
 
     override suspend fun fetchMeters(
         taskId: String,
@@ -105,5 +107,20 @@ class GatewayFactory @Inject constructor(
             com.cq.iwa.feature.readmeter.MeterPlatform.ITWATER -> itWater
             com.cq.iwa.feature.readmeter.MeterPlatform.BCP -> bcp
         }
+    }
+}
+
+private suspend fun <T> apiCallHttp200(block: suspend () -> Response<T>): ApiResult<T> {
+    return try {
+        val response = block()
+        when {
+            response.code() == 200 -> ApiExceptionHandler.handleRetrofitResponse(response)
+            response.isSuccessful -> ApiResult.Error(response.code(), "请求失败 (${response.code()})")
+            else -> ApiExceptionHandler.handleRetrofitResponse(response)
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        ApiExceptionHandler.handleThrowable(e)
     }
 }

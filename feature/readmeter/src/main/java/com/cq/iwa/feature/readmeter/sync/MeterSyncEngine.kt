@@ -102,16 +102,22 @@ class MeterSyncEngine @Inject constructor(
                 is ApiResult.Error -> {
                     errors += "表册列表失败：${result.message}"
                     Timber.tag(TAG).w("表册列表失败：%s", result.message)
-                    emptyList()
+                    null
                 }
             }
-            persistBookList(serverBooks, user.customerCode, user.code)
-            val bookNames = serverBooks.associate { (it.id.orEmpty()) to (it.taskName.orEmpty()) }
+            if (serverBooks != null) {
+                persistBookList(serverBooks, user.customerCode, user.code)
+            }
+            val bookNames = serverBooks.orEmpty().associate { (it.id.orEmpty()) to (it.taskName.orEmpty()) }
 
             val taskIds = request.taskIds.distinct().filter { it.isNotBlank() }
             if (taskIds.isEmpty()) {
                 return emit(
-                    tip = if (serverBooks.isEmpty()) "服务端没有待抄表册" else "已获取表册名单，请勾选后同步",
+                    tip = when {
+                        serverBooks == null -> "获取表册名单失败"
+                        serverBooks.isEmpty() -> "服务端没有待抄表册"
+                        else -> "已获取表册名单，请勾选后同步"
+                    },
                     running = false,
                     finished = true,
                     catalogOnly = true,
@@ -173,7 +179,9 @@ class MeterSyncEngine @Inject constructor(
             }
 
             emit("刷新表册", current = taskIds.size, total = taskIds.size)
-            persistBookList(serverBooks, user.customerCode, user.code)
+            if (serverBooks != null) {
+                persistBookList(serverBooks, user.customerCode, user.code)
+            }
             Timber.tag(TAG).w("sync finish errors=%d", errors.size)
 
             return emit(
