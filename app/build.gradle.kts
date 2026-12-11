@@ -16,6 +16,9 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "v202611252"
+        // 国家网络身份认证（网证 R01）。接入申请下来后换成分配给本应用的机构号、应用号。
+        buildConfigField("String", "CTID_ORG_ID", "\"00001289\"")
+        buildConfigField("String", "CTID_APP_ID", "\"0001\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["JPUSH_PKGNAME"] = "com.cq.iwa"
         manifestPlaceholders["JPUSH_APPKEY"] = "359b5e18ce73e66d5ff95181"
@@ -93,6 +96,7 @@ dependencies {
     implementation(project(":feature:pipeline"))
     implementation(project(":feature:installation"))
     implementation(project(":feature:dma"))
+    implementation(files("libs/w_auth-release_v154_sec.aar"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)

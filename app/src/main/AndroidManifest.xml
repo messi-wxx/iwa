@@ -40,6 +40,16 @@
     <queries>
         <package android:name="com.autonavi.minimap" />
         <package android:name="com.baidu.BaiduMap" />
+        <package android:name="cn.cyberIdentity.certification" />
+        <package android:name="com.xiaomi.market" />
+        <package android:name="com.huawei.appmarket" />
+        <package android:name="com.hihonor.appmarket" />
+        <package android:name="com.heytap.market" />
+        <package android:name="com.oppo.market" />
+        <package android:name="com.bbk.appstore" />
+        <package android:name="com.tencent.android.qqdownloader" />
+        <package android:name="com.android.vending" />
+        <package android:name="com.sec.android.app.samsungapps" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="https" />

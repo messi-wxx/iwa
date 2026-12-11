@@ -114,6 +114,10 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
+# 国家网络身份认证 SDK
+-keep class cn.wh.auth.** { *; }
+-dontwarn cn.wh.auth.**
+
 # XPopup（对齐旧 IWA / WMService）
 -dontwarn com.lxj.xpopup.widget.**
 -keep class com.lxj.xpopup.widget.** { *; }

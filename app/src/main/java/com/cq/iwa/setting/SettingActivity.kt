@@ -44,6 +44,8 @@ class SettingActivity : IwaBaseActivity<ActivitySettingBinding>() {
             startActivity(Intent(this, AccountInfoActivity::class.java))
         }
 
+        binding.rowIdentity.setOnClickListener { startIdentityAuth() }
+
         binding.rowResetPassword.setOnClickListener {
             startActivity(Intent(this, ResetPasswordActivity::class.java))
         }
@@ -107,6 +109,13 @@ class SettingActivity : IwaBaseActivity<ActivitySettingBinding>() {
             stateFlow = viewModel.uiState,
             onSuccess = { setting ->
                 binding.tvAccountName.text = setting.userName
+                binding.tvIdentityStatus.setText(
+                    if (setting.identityCertified) {
+                        R.string.settings_identity_done
+                    } else {
+                        R.string.settings_identity_pending
+                    },
+                )
                 binding.tvVersion.text = getString(R.string.settings_version, setting.versionName)
                 binding.tvCacheSize.text = setting.cacheSizeText
                 suppressAutoNextCallback = true
@@ -125,5 +134,28 @@ class SettingActivity : IwaBaseActivity<ActivitySettingBinding>() {
         }
 
         viewModel.load(this)
+    }
+
+    private fun startIdentityAuth() {
+        if (!NationalIdentityAuth.isInstalled(this)) {
+            showToast(getString(R.string.settings_identity_not_installed))
+            NationalIdentityAuth.openInstallPage(this)
+            return
+        }
+        NationalIdentityAuth.start(this) { result ->
+            when (result.resultCode) {
+                NationalIdentityAuth.SUCCESS -> {
+                    viewModel.markIdentityCertified()
+                    showToast(getString(R.string.settings_identity_success))
+                }
+                NationalIdentityAuth.NOT_INSTALLED -> {
+                    showToast(result.resultDesc.orEmpty().ifBlank {
+                        getString(R.string.settings_identity_not_installed)
+                    })
+                    NationalIdentityAuth.openInstallPage(this)
+                }
+                else -> showToast(result.resultDesc.orEmpty().ifBlank { result.resultCode.orEmpty() })
+            }
+        }
     }
 }

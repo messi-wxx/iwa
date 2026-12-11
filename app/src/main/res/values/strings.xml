@@ -42,6 +42,11 @@
     <string name="reset_password_success">密码修改成功</string>
     <string name="settings_title">设置</string>
     <string name="settings_account">账号信息</string>
+    <string name="settings_identity">实名认证</string>
+    <string name="settings_identity_done">已认证</string>
+    <string name="settings_identity_pending">未认证</string>
+    <string name="settings_identity_success">认证成功</string>
+    <string name="settings_identity_not_installed">请先安装国家网络身份认证App</string>
     <string name="settings_clear_cache">清除缓存</string>
     <string name="settings_upload_backup">上传备份</string>
     <string name="settings_check_update">检查更新</string>

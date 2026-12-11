@@ -13,6 +13,7 @@ import com.cq.iwa.feature.readmeter.data.MeterLocalStore
 import com.cq.iwa.feature.readmeter.data.MeterRepository
 import com.cq.iwa.feature.readmeter.network.FileApi
 import com.cq.iwa.feature.readmeter.network.VersionDto
+import com.cq.iwa.core.storage.AppSettings
 import com.cq.iwa.feature.replacemeter.data.ReplaceMeterRepository
 import com.cq.iwa.update.AppUpdateHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,6 +43,7 @@ data class SettingUiModel(
     val versionName: String = "",
     val autoNext: Boolean = true,
     val cacheSizeText: String = "0.0 MB",
+    val identityCertified: Boolean = false,
 )
 
 @HiltViewModel
@@ -52,6 +54,7 @@ class SettingViewModel @Inject constructor(
     private val meterLocalStore: MeterLocalStore,
     private val fileApi: FileApi,
     private val appUpdateHelper: AppUpdateHelper,
+    private val appSettings: AppSettings,
     @IoDispatcher ioDispatcher: CoroutineDispatcher,
 ) : BaseViewModel(ioDispatcher) {
 
@@ -72,7 +75,22 @@ class SettingViewModel @Inject constructor(
                 versionName = readVersionName(context),
                 autoNext = authRepository.isAutoNextEnabled(),
                 cacheSizeText = formatSize(meterLocalStore.accountPictureSize(user.customerCode, user.code)),
+                identityCertified = appSettings.isIdentityCertified(user.customerCode, user.code),
             )
+        }
+    }
+
+    fun markIdentityCertified() {
+        viewModelScope.launch {
+            val user = withContext(ioDispatcher) { authRepository.getCurrentUser() } ?: return@launch
+            appSettings.markIdentityCertified(user.customerCode, user.code)
+            _uiState.update { state ->
+                if (state is UiState.Success) {
+                    UiState.Success(state.data.copy(identityCertified = true))
+                } else {
+                    state
+                }
+            }
         }
     }
 

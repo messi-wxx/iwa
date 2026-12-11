@@ -34,12 +34,17 @@ class AppUpdater private constructor(private val context: Context) {
         }
     }
 
-    fun downloadApk(url: String, fileName: String = "iwa.apk") {
+    fun downloadApk(
+        url: String,
+        fileName: String = "iwa.apk",
+        title: String = "重庆智慧水务",
+        description: String = "正在下载新版本",
+    ) {
         if (url.isBlank()) return
         try {
             val request = DownloadManager.Request(Uri.parse(url)).apply {
-                setTitle("重庆智慧水务")
-                setDescription("正在下载新版本")
+                setTitle(title)
+                setDescription(description)
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName)
                 setAllowedOverMetered(true)
