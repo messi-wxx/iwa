@@ -148,13 +148,15 @@ class BookListViewModel @Inject constructor(
         _progress.value = SyncProgress()
     }
 
-    fun search(keyword: String, onResult: (List<MeterItemUi>) -> Unit) {
+    fun search(keyword: String, onResult: (List<MeterItemUi>, Boolean) -> Unit) {
         viewModelScope.launch {
-            val list = withContext(ioDispatcher) {
-                repository.search(keyword).map { meter ->
+            val result = withContext(ioDispatcher) {
+                val showClientCode = repository.configYes("ReaderListDisplayClientCode")
+                val list = repository.search(keyword).map { meter ->
                     MeterItemUi(
                         tableId = meter.tableId,
                         meterCode = meter.meterCode.orEmpty(),
+                        clientCode = meter.clientCode.orEmpty(),
                         clientName = meter.clientName.orEmpty(),
                         address = meter.address.orEmpty(),
                         state = meter.state,
@@ -162,8 +164,9 @@ class BookListViewModel @Inject constructor(
                         reading = meter.reading.orEmpty(),
                     )
                 }
+                list to showClientCode
             }
-            onResult(list)
+            onResult(result.first, result.second)
         }
     }
 
@@ -187,16 +190,17 @@ class BookListViewModel @Inject constructor(
     }
 
     private suspend fun MeterBookEntity.toUi(): BookItemUi {
-        val (total, unread, read) = repository.bookCounts(taskId)
+        val counts = repository.bookCounts(taskId)
         return BookItemUi(
             taskId = taskId,
             taskName = taskName,
             lastUpdateTime = lastUpdateTime,
             taskState = taskState,
-            total = total,
-            unread = unread,
-            read = read,
-            downloaded = downloadTime > 0 || total > 0,
+            total = counts.total,
+            unread = counts.unread,
+            read = counts.read,
+            uploaded = counts.uploaded,
+            downloaded = downloadTime > 0 || counts.total > 0,
         )
     }
 }

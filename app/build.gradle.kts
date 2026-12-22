@@ -14,8 +14,8 @@ android {
         applicationId = "com.cq.iwa"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "v202611252"
+        versionCode = 202612151
+        versionName = "v202612151"
         // 国家网络身份认证（网证 R01）。接入申请下来后换成分配给本应用的机构号、应用号。
         buildConfigField("String", "CTID_ORG_ID", "\"00001289\"")
         buildConfigField("String", "CTID_APP_ID", "\"0001\"")

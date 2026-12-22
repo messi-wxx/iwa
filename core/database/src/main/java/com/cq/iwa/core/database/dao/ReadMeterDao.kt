@@ -101,7 +101,7 @@ interface ReadMeterDao : BaseDao<ReadMeterEntity> {
         SELECT * FROM read_meter
         WHERE customerCode = :customerCode AND userCode = :userCode AND state > -1
           AND (meterCode LIKE :key OR clientCode LIKE :key OR clientName LIKE :key OR address LIKE :key)
-        LIMIT 20
+        LIMIT 5
         """,
     )
     suspend fun search(customerCode: String, userCode: String, key: String): List<ReadMeterEntity>
@@ -111,7 +111,7 @@ interface ReadMeterDao : BaseDao<ReadMeterEntity> {
         SELECT * FROM read_meter
         WHERE customerCode = :customerCode AND userCode = :userCode AND taskId = :taskId AND state > -1
           AND (meterCode LIKE :key OR clientCode LIKE :key OR clientName LIKE :key OR address LIKE :key)
-        LIMIT 20
+        LIMIT 5
         """,
     )
     suspend fun searchInTask(

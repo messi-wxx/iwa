@@ -29,6 +29,7 @@ class LoginActivity : BaseActivity<ActivityLoginBinding>() {
 
     private val viewModel: LoginViewModel by viewModels()
     private var passwordVisible = false
+    private var reloginFilled = false
 
     override fun statusBarColorRes(): Int? = R.color.home_status_bar
 
@@ -103,6 +104,21 @@ class LoginActivity : BaseActivity<ActivityLoginBinding>() {
                 showToast(message)
             },
         )
+
+        if (reloginOnly) {
+            viewModel.loadReloginAccount()
+            lifecycleScope.launch {
+                repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.reloginAccount.collect { account ->
+                        if (account == null || reloginFilled) return@collect
+                        reloginFilled = true
+                        binding.etCustomerCode.setText(account.customerCode)
+                        binding.etUserCode.setText(account.userCode)
+                        binding.etPassword.setText(account.password)
+                    }
+                }
+            }
+        }
 
         viewModel.loadCaptcha()
     }

@@ -145,13 +145,13 @@ class MeterRepository @Inject constructor(
         meterDao.deleteByTableId(tableId) == 1
     }
 
-    suspend fun bookCounts(taskId: String): Triple<Int, Int, Int> {
+    suspend fun bookCounts(taskId: String): BookMeterCounts {
         val user = currentUser()
         val total = meterDao.countVisible(user.customerCode, user.code, taskId)
         val unread = meterDao.countByState(user.customerCode, user.code, taskId, MeterState.UNREAD)
         val pending = meterDao.countByState(user.customerCode, user.code, taskId, MeterState.READ)
         val uploaded = meterDao.countByState(user.customerCode, user.code, taskId, MeterState.UPLOADED)
-        return Triple(total, unread, pending + uploaded)
+        return BookMeterCounts(total, unread, pending + uploaded, uploaded)
     }
 
     suspend fun <T> withDbLock(block: suspend () -> T): T = dbMutex.withLock { block() }
@@ -262,3 +262,10 @@ class MeterRepository @Inject constructor(
         historyDao.deleteByAccount(user.customerCode, user.code)
     }
 }
+
+data class BookMeterCounts(
+    val total: Int,
+    val unread: Int,
+    val read: Int,
+    val uploaded: Int,
+)

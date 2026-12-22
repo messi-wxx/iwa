@@ -74,16 +74,17 @@ class MeterListViewModel @Inject constructor(
         }
     }
 
-    fun search(keyword: String, onResult: (List<MeterItemUi>) -> Unit) {
+    fun search(keyword: String, onResult: (List<MeterItemUi>, Boolean) -> Unit) {
         viewModelScope.launch {
-            val list = withContext(ioDispatcher) {
+            val result = withContext(ioDispatcher) {
+                val showClientCode = repository.configYes("ReaderListDisplayClientCode")
                 val group = appSettings.readMeterGroupName
-                repository.search(keyword, taskId)
+                val list = repository.search(keyword, taskId)
                     .filter { group.isBlank() || it.groupName == group }
-                    .filter { matchesFilter(it) }
                     .map { it.toItemUi() }
+                list to showClientCode
             }
-            onResult(list)
+            onResult(result.first, result.second)
         }
     }
 
@@ -107,7 +108,8 @@ class MeterListViewModel @Inject constructor(
                     val page = repository.queryPagedMeters(
                         taskId, filter, pageSize, offset, groupName,
                     ).map { it.toItemUi() }
-                    PageResult(page, groups, groupName)
+                    val showClientCode = repository.configYes("ReaderListDisplayClientCode")
+                    PageResult(page, groups, groupName, showClientCode)
                 }
                 val previous = if (append) {
                     (_uiState.value as? UiState.Success)?.data?.meters.orEmpty()
@@ -124,6 +126,7 @@ class MeterListViewModel @Inject constructor(
                         groups = pageResult.groups,
                         groupName = pageResult.groupName,
                         hasMore = pageResult.page.size >= pageSize,
+                        showClientCode = pageResult.showClientCode,
                         tick = previousTick + 1,
                     ),
                 )
@@ -147,12 +150,14 @@ class MeterListViewModel @Inject constructor(
         val page: List<MeterItemUi>,
         val groups: List<String>,
         val groupName: String,
+        val showClientCode: Boolean,
     )
 }
 
 private fun ReadMeterEntity.toItemUi() = MeterItemUi(
     tableId = tableId,
     meterCode = meterCode.orEmpty(),
+    clientCode = clientCode.orEmpty(),
     clientName = clientName.orEmpty(),
     address = address.orEmpty(),
     state = state,

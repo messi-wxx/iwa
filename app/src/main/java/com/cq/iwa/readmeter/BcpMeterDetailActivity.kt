@@ -3,6 +3,7 @@ package com.cq.iwa.readmeter
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.ImageView
@@ -18,6 +19,7 @@ import com.cq.iwa.core.media.CapturePhotoHelper
 import com.cq.iwa.databinding.ActivityMeterDetailBcpBinding
 import com.cq.iwa.feature.readmeter.ui.MeterDetailUi
 import com.cq.iwa.feature.readmeter.ui.MeterDetailViewModel
+import com.cq.iwa.feature.readmeter.ui.displayCode
 import com.cq.iwa.urgepayment.UrgePaymentNavigator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -58,11 +60,14 @@ class BcpMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailBcpBinding>() 
         binding.rvExtInfo.layoutManager = LinearLayoutManager(this)
         binding.rvPhotos.adapter = photoAdapter
         binding.rvExtInfo.adapter = extAdapter
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { confirmLeave { finish() } }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = confirmLeave { finish() }
+        })
         binding.btnFeeDetail.setOnClickListener { openFeeDetail() }
         binding.btnSave.setOnClickListener { save() }
-        binding.btnPrev.setOnClickListener { viewModel.jump(false) }
-        binding.btnNext.setOnClickListener { viewModel.jump(true) }
+        binding.btnPrev.setOnClickListener { confirmLeave { viewModel.jump(false) } }
+        binding.btnNext.setOnClickListener { confirmLeave { viewModel.jump(true) } }
         binding.tvRemark.setOnClickListener { pickRemark() }
         binding.etReading.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -110,7 +115,11 @@ class BcpMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailBcpBinding>() 
 
     private fun bind(ui: MeterDetailUi) {
         binding.tvTitle.text = listOf(ui.clientName, ui.clientCode).filter { it.isNotBlank() }.joinToString(" ")
-        binding.tvMeterCode.text = ui.meterCode.ifBlank { getString(R.string.readmeter_placeholder) }
+        binding.tvMeterCodeLabel.setText(
+            if (ui.showClientCode) R.string.readmeter_client_code else R.string.readmeter_meter_code,
+        )
+        val code = displayCode(ui.showClientCode, ui.meterCode, ui.clientCode)
+        binding.tvMeterCode.text = code.ifBlank { getString(R.string.readmeter_placeholder) }
         binding.tvAddress.text = ui.address.ifBlank { getString(R.string.readmeter_placeholder) }
         if (binding.etReading.text?.toString() != ui.reading) {
             binding.etReading.setText(ui.reading)
@@ -134,20 +143,37 @@ class BcpMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailBcpBinding>() 
         UrgePaymentNavigator.openDetail(this, code)
     }
 
-    private fun save() {
+    private fun confirmLeave(onLeave: () -> Unit) {
+        if (!viewModel.hasUnsavedChanges()) {
+            onLeave()
+            return
+        }
+        IwaDialogs.confirm(
+            context = this,
+            title = getString(R.string.readmeter_dialog_tip),
+            message = getString(R.string.readmeter_unsaved_message),
+            confirmText = getString(R.string.readmeter_save_and_continue),
+            cancelText = getString(R.string.readmeter_discard),
+            onConfirm = { save(followAutoNext = false, onSaved = onLeave) },
+            onCancel = onLeave,
+        )
+    }
+
+    private fun save(followAutoNext: Boolean = true, onSaved: () -> Unit = {}) {
         viewModel.updateReading(binding.etReading.text?.toString().orEmpty())
         viewModel.updateRemark(binding.tvRemark.text?.toString().orEmpty())
         viewModel.validateAndSave(
+            followAutoNext = followAutoNext,
             onNeedConfirm = { tip ->
                 IwaDialogs.confirm(
                     context = this,
                     title = getString(R.string.readmeter_dialog_tip),
                     message = "$tip，是否继续保存？",
                     confirmText = getString(R.string.readmeter_continue_save),
-                    onConfirm = { viewModel.persist {} },
+                    onConfirm = { viewModel.persist(followAutoNext = followAutoNext, onSaved = onSaved) },
                 )
             },
-            onSaved = {},
+            onSaved = onSaved,
         )
     }
 

@@ -43,10 +43,11 @@ class ExtInfoAdapter(
         val ctx = holder.itemView.context
         val isDebt = label == MeterExtInfoDisplay.DEBT_LABEL
         val hasDebt = isDebt && MeterExtInfoDisplay.isArrears(value)
+        val isLastReading = label == "上期抄读止度" || label == "上期抄读止数"
         holder.binding.tvLabel.text = label
         holder.binding.tvValue.text = MeterExtInfoDisplay.displayValue(label, value)
         holder.binding.tvValue.setTextColor(
-            ContextCompat.getColor(ctx, if (hasDebt) R.color.crimson else R.color.navy),
+            ContextCompat.getColor(ctx, if (hasDebt || isLastReading) R.color.crimson else R.color.navy),
         )
         holder.binding.tvValue.typeface = if (hasDebt) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         val isPhone = label == "联系电话"

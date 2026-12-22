@@ -24,6 +24,8 @@ import com.cq.iwa.databinding.ActivityBookListBinding
 import com.cq.iwa.databinding.ItemBookBinding
 import com.cq.iwa.feature.readmeter.ui.BookItemUi
 import com.cq.iwa.feature.readmeter.ui.BookListViewModel
+import com.cq.iwa.feature.readmeter.ui.MeterItemUi
+import com.cq.iwa.feature.readmeter.ui.searchMeterLabel
 import com.cq.iwa.widget.bindSmartRefresh
 import com.cq.iwa.widget.finishSmart
 import dagger.hilt.android.AndroidEntryPoint
@@ -208,33 +210,34 @@ class BookListActivity : IwaBaseActivity<ActivityBookListBinding>() {
     private fun doSearch() {
         val key = binding.etSearch.text?.toString()?.trim().orEmpty()
         if (key.isBlank()) return
-        viewModel.search(key) { list ->
+        viewModel.search(key) { list, showClientCode ->
             if (list.isEmpty()) {
                 showToast(getString(R.string.readmeter_no_result))
             } else {
-                showMeterPick(list)
+                showMeterPick(list, showClientCode)
             }
         }
     }
 
     private fun openMetersFromNfc(code: String) {
-        viewModel.search(code) { list ->
+        viewModel.search(code) { list, showClientCode ->
             when {
                 list.isEmpty() -> showToast(getString(R.string.readmeter_nfc_not_found))
                 list.size == 1 -> {
                     val platform = (viewModel.uiState.value as? UiState.Success)?.data?.platform.orEmpty()
                     MeterNavigator.openDetail(this, list[0].tableId, platform, fromNfc = true)
                 }
-                else -> showMeterPick(list, fromNfc = true)
+                else -> showMeterPick(list, showClientCode, fromNfc = true)
             }
         }
     }
 
     private fun showMeterPick(
-        list: List<com.cq.iwa.feature.readmeter.ui.MeterItemUi>,
+        list: List<MeterItemUi>,
+        showClientCode: Boolean,
         fromNfc: Boolean = false,
     ) {
-        val labels = list.map { "${it.meterCode}  ${it.clientName}\n${it.address}" }
+        val labels = list.map { searchMeterLabel(it, showClientCode) }
         IwaDialogs.list(this, getString(R.string.readmeter_search), labels) { which ->
             val platform = (viewModel.uiState.value as? UiState.Success)?.data?.platform.orEmpty()
             MeterNavigator.openDetail(this, list[which].tableId, platform, fromNfc)
@@ -284,6 +287,7 @@ private class BookAdapter(
                 item.total,
                 item.unread,
                 item.read,
+                item.uploaded,
             )
         } else {
             ctx.getString(R.string.readmeter_not_downloaded)

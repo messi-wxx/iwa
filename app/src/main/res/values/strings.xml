@@ -121,11 +121,12 @@
     <string name="readmeter_unread">未抄</string>
     <string name="readmeter_read">已抄</string>
     <string name="readmeter_uploaded">已上传</string>
-    <string name="readmeter_book_progress">共 %1$d 块 · 未抄 %2$d · 已抄 %3$d</string>
+    <string name="readmeter_book_progress">共 %1$d 块 · 未抄 %2$d · 已抄 %3$d · 已上传 %4$d</string>
     <string name="readmeter_long_press_sync">长按表册可多选同步</string>
     <string name="readmeter_no_result">未查到相关水表</string>
     <string name="readmeter_caliber">口径 %1$s</string>
     <string name="readmeter_meter_code">水表编号</string>
+    <string name="readmeter_client_code">用户编号</string>
     <string name="readmeter_caliber_label">水表口径</string>
     <string name="readmeter_address_label">水表地址</string>
     <string name="readmeter_phone_label">联系电话</string>
@@ -135,6 +136,9 @@
     <string name="readmeter_phone_empty">暂无电话</string>
     <string name="readmeter_dialog_tip">提示</string>
     <string name="readmeter_continue_save">继续保存</string>
+    <string name="readmeter_unsaved_message">当前抄表尚未保存</string>
+    <string name="readmeter_save_and_continue">保存并继续</string>
+    <string name="readmeter_discard">不保存</string>
     <string name="readmeter_pick_remark">选择备注</string>
     <string name="readmeter_other_remark_hint">请填写无法抄表具体原因</string>
     <string name="readmeter_delete_photo_title">删除操作</string>

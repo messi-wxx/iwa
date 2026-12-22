@@ -53,5 +53,5 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="@id/tvName"
         app:layout_constraintTop_toBottomOf="@id/tvName"
-        tools:text="共 120 块 · 未抄 36 · 已抄 84" />
+        tools:text="共 120 块 · 未抄 36 · 已抄 84 · 已上传 60" />
 </androidx.constraintlayout.widget.ConstraintLayout>

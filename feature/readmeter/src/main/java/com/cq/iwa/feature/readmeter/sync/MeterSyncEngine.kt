@@ -333,16 +333,16 @@ class MeterSyncEngine @Inject constructor(
                 if (platform == MeterPlatform.ITWATER) {
                     errors += downloadItWaterExtInfo(taskId, gateway, onStage)
                 }
+                val after = repository.queryBook(taskId)
+                if (after != null) {
+                    repository.saveFingerprint(
+                        book = after,
+                        fingerprint = remoteToken ?: after.lastUpdateTime,
+                        lastUpdateTime = after.lastUpdateTime,
+                    )
+                }
             }
             is ApiResult.Error -> errors += "明细失败：$taskId ${result.message}"
-        }
-        val after = repository.queryBook(taskId)
-        if (after != null) {
-            repository.saveFingerprint(
-                book = after,
-                fingerprint = remoteToken ?: after.lastUpdateTime,
-                lastUpdateTime = after.lastUpdateTime,
-            )
         }
         return errors
     }

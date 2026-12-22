@@ -8,6 +8,7 @@ data class BookItemUi(
     val total: Int,
     val unread: Int,
     val read: Int,
+    val uploaded: Int,
     val selected: Boolean = false,
     val downloaded: Boolean = false,
 )
@@ -15,12 +16,24 @@ data class BookItemUi(
 data class MeterItemUi(
     val tableId: Long,
     val meterCode: String,
+    val clientCode: String,
     val clientName: String,
     val address: String,
     val state: Int,
     val sort: Int,
     val reading: String,
 )
+
+/** 配置 ReaderListDisplayClientCode 为 YES 时显示用户编号，否则显示水表表号。 */
+fun displayCode(showClientCode: Boolean, meterCode: String, clientCode: String): String =
+    if (showClientCode) clientCode else meterCode
+
+/** 搜索弹窗：有户名时写成「户名 （编号）」，编号随配置切换。 */
+fun searchMeterLabel(item: MeterItemUi, showClientCode: Boolean): String {
+    val code = displayCode(showClientCode, item.meterCode, item.clientCode)
+    val title = if (item.clientName.isBlank()) code else "${item.clientName} （$code）"
+    return "$title\n${item.address}"
+}
 
 data class BookListUi(
     val platform: String,
@@ -39,6 +52,7 @@ data class MeterListUi(
     val groups: List<String> = emptyList(),
     val groupName: String = "",
     val hasMore: Boolean = false,
+    val showClientCode: Boolean = false,
     val tick: Int = 0,
 )
 
@@ -67,4 +81,5 @@ data class MeterDetailUi(
     val calculateUsage: Boolean,
     val showEnvironmentView: Boolean,
     val nfcUnlocked: Boolean,
+    val showClientCode: Boolean,
 )

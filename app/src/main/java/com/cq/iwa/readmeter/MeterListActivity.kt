@@ -19,6 +19,8 @@ import com.cq.iwa.feature.readmeter.MeterState
 import com.cq.iwa.feature.readmeter.ui.MeterFilter
 import com.cq.iwa.feature.readmeter.ui.MeterItemUi
 import com.cq.iwa.feature.readmeter.ui.MeterListViewModel
+import com.cq.iwa.feature.readmeter.ui.displayCode
+import com.cq.iwa.feature.readmeter.ui.searchMeterLabel
 import com.cq.iwa.widget.bindSmartRefresh
 import com.cq.iwa.widget.finishSmart
 import dagger.hilt.android.AndroidEntryPoint
@@ -67,11 +69,11 @@ class MeterListActivity : IwaBaseActivity<ActivityMeterListBinding>() {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 val key = binding.etSearch.text?.toString()?.trim().orEmpty()
                 if (key.isNotBlank()) {
-                    viewModel.search(key) { list ->
+                    viewModel.search(key) { list, showClientCode ->
                         if (list.isEmpty()) {
                             showToast(getString(R.string.readmeter_no_result))
                         } else {
-                            showMeterPick(list)
+                            showMeterPick(list, showClientCode)
                         }
                     }
                 }
@@ -83,7 +85,7 @@ class MeterListActivity : IwaBaseActivity<ActivityMeterListBinding>() {
             stateLayout = binding.stateLayout,
             onSuccess = { ui ->
                 binding.tvTitle.text = ui.taskName
-                adapter.submit(ui.meters)
+                adapter.submit(ui.meters, ui.showClientCode)
                 bindFilter(ui.filter)
                 binding.tvGroup.isVisible = ui.groups.isNotEmpty()
                 binding.tvGroup.text = ui.groupName.ifBlank { getString(R.string.readmeter_all_groups) }
@@ -113,11 +115,11 @@ class MeterListActivity : IwaBaseActivity<ActivityMeterListBinding>() {
         super.onNewIntent(intent)
         setIntent(intent)
         nfcHelper.readMeterCode(intent)?.let { code ->
-            viewModel.search(code) { list ->
+            viewModel.search(code) { list, showClientCode ->
                 when {
                     list.isEmpty() -> showToast(getString(R.string.readmeter_nfc_not_found))
                     list.size == 1 -> MeterNavigator.openDetail(this, list[0].tableId, platform, true)
-                    else -> showMeterPick(list, fromNfc = true)
+                    else -> showMeterPick(list, showClientCode, fromNfc = true)
                 }
             }
         }
@@ -143,8 +145,8 @@ class MeterListActivity : IwaBaseActivity<ActivityMeterListBinding>() {
         )
     }
 
-    private fun showMeterPick(list: List<MeterItemUi>, fromNfc: Boolean = false) {
-        val labels = list.map { "${it.meterCode}  ${it.clientName}\n${it.address}" }
+    private fun showMeterPick(list: List<MeterItemUi>, showClientCode: Boolean, fromNfc: Boolean = false) {
+        val labels = list.map { searchMeterLabel(it, showClientCode) }
         IwaDialogs.list(this, getString(R.string.readmeter_search), labels) { which ->
             MeterNavigator.openDetail(this, list[which].tableId, platform, fromNfc)
         }
@@ -169,9 +171,11 @@ private class MeterAdapter(
 ) : RecyclerView.Adapter<MeterAdapter.Holder>() {
 
     private var items: List<MeterItemUi> = emptyList()
+    private var showClientCode: Boolean = false
 
-    fun submit(list: List<MeterItemUi>) {
+    fun submit(list: List<MeterItemUi>, showClientCode: Boolean) {
         items = list
+        this.showClientCode = showClientCode
         notifyDataSetChanged()
     }
 
@@ -185,7 +189,7 @@ private class MeterAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val item = items[position]
         val ctx = holder.itemView.context
-        holder.binding.tvMeterCode.text = item.meterCode
+        holder.binding.tvMeterCode.text = displayCode(showClientCode, item.meterCode, item.clientCode)
         holder.binding.tvClient.text = item.clientName
         holder.binding.tvAddress.text = item.address
         val (text, bg, color) = when (item.state) {

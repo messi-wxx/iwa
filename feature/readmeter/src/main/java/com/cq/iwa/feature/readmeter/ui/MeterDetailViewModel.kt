@@ -45,8 +45,13 @@ class MeterDetailViewModel @Inject constructor(
     private var requirePhoto = false
     private var integerReading = false
     private var showEnvironmentView = false
+    private var showClientCode = false
     private var accountCustomerCode = ""
     private var accountUserCode = ""
+    private var savedReading = ""
+    private var savedRemark = ""
+    private var savedPhotos: List<String> = emptyList()
+    private var savedEnvPhotos: List<String> = emptyList()
 
     fun load(tableId: Long, fromNfc: Boolean) {
         nfcUnlocked = fromNfc
@@ -62,8 +67,10 @@ class MeterDetailViewModel @Inject constructor(
             val platform = repository.platform()
             integerReading = platform != MeterPlatform.BCP
             showEnvironmentView = integerReading && repository.configYes("IsShowEnvironmentView")
+            showClientCode = repository.configYes("ReaderListDisplayClientCode")
             val meter = repository.queryMeter(tableId) ?: error("未找到水表")
             entity = meter
+            rememberSaved(meter)
             meter.toUi()
         }
     }
@@ -180,9 +187,18 @@ class MeterDetailViewModel @Inject constructor(
         return (current - last).toInt().toString()
     }
 
+    fun hasUnsavedChanges(): Boolean {
+        val meter = entity ?: return false
+        return meter.reading.orEmpty() != savedReading ||
+            normalizedRemark(meter.remark) != savedRemark ||
+            cleanPhotos(meter.photos) != savedPhotos ||
+            cleanPhotos(meter.envPhotos) != savedEnvPhotos
+    }
+
     fun validateAndSave(
         latitude: Double? = null,
         longitude: Double? = null,
+        followAutoNext: Boolean = true,
         onNeedConfirm: (String) -> Unit,
         onSaved: () -> Unit,
     ) {
@@ -224,13 +240,14 @@ class MeterDetailViewModel @Inject constructor(
                 showToast("请选择或填写备注")
                 return@launch
             }
-            persist(latitude, longitude, onSaved)
+            persist(latitude, longitude, followAutoNext, onSaved)
         }
     }
 
     fun persist(
         latitude: Double? = null,
         longitude: Double? = null,
+        followAutoNext: Boolean = true,
         onSaved: () -> Unit,
     ) {
         val meter = entity ?: return
@@ -245,8 +262,9 @@ class MeterDetailViewModel @Inject constructor(
                 repository.saveReading(toSave)
             }
             entity = saved
+            rememberSaved(saved)
             showToast("保存成功")
-            if (!forceNfc) {
+            if (followAutoNext && !forceNfc) {
                 jump(autoNextForward)
             } else {
                 publish()
@@ -266,6 +284,7 @@ class MeterDetailViewModel @Inject constructor(
             } else {
                 nfcUnlocked = false
                 entity = next.copy(remark = next.remark?.ifBlank { "正常抄表" } ?: "正常抄表")
+                rememberSaved(entity!!)
                 publish()
             }
         }
@@ -281,6 +300,7 @@ class MeterDetailViewModel @Inject constructor(
                 showToast("没有发现最近有抄表")
             } else {
                 entity = last
+                rememberSaved(last)
                 nfcUnlocked = !forceNfc
                 publish()
                 showToast("已返回到最近的抄表")
@@ -331,6 +351,18 @@ class MeterDetailViewModel @Inject constructor(
         load(id, nfcUnlocked)
     }
 
+    private fun rememberSaved(meter: ReadMeterEntity) {
+        savedReading = meter.reading.orEmpty()
+        savedRemark = normalizedRemark(meter.remark)
+        savedPhotos = cleanPhotos(meter.photos)
+        savedEnvPhotos = cleanPhotos(meter.envPhotos)
+    }
+
+    private fun normalizedRemark(remark: String?): String = remark.orEmpty().ifBlank { "正常抄表" }
+
+    private fun cleanPhotos(photos: List<String>): List<String> =
+        photos.filter { it.isNotBlank() && it != "button" }
+
     private fun publish() {
         val meter = entity ?: return
         _uiState.value = UiState.Success(meter.toUi())
@@ -364,6 +396,7 @@ class MeterDetailViewModel @Inject constructor(
             calculateUsage = calculateUsage,
             showEnvironmentView = showEnvironmentView,
             nfcUnlocked = nfcUnlocked || !forceNfc,
+            showClientCode = showClientCode,
         )
     }
 

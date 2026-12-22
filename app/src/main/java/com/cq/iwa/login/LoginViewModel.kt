@@ -38,11 +38,26 @@ class LoginViewModel @Inject constructor(
     private val _firstLoginState = MutableStateFlow<UiState<Unit>>(UiState.Idle)
     val firstLoginState: StateFlow<UiState<Unit>> = _firstLoginState.asStateFlow()
 
+    private val _reloginAccount = MutableStateFlow<ReloginAccount?>(null)
+    val reloginAccount: StateFlow<ReloginAccount?> = _reloginAccount.asStateFlow()
+
     var lastLoginUser: LoginUserDto? = null
         private set
 
     private var captchaKey: String = ""
     private var submittedUserCode: String = ""
+
+    /** 登录过期回到登录页时，带出当前账号。退出登录不会走到这里。 */
+    fun loadReloginAccount() {
+        viewModelScope.launch {
+            val user = withContext(ioDispatcher) { authRepository.getCurrentUser() } ?: return@launch
+            _reloginAccount.value = ReloginAccount(
+                customerCode = user.customerCode,
+                userCode = user.code,
+                password = user.password,
+            )
+        }
+    }
 
     fun loadCaptcha() {
         launchUiState(_captchaState) {
@@ -132,3 +147,9 @@ class LoginViewModel @Inject constructor(
         serverCode.trim().takeIf { it.isNotEmpty() && !it.contains("ObservableField") }
             ?: submittedUserCode
 }
+
+data class ReloginAccount(
+    val customerCode: String,
+    val userCode: String,
+    val password: String,
+)

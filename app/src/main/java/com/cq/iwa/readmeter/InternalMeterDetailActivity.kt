@@ -3,6 +3,7 @@ package com.cq.iwa.readmeter
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import android.text.Editable
 import android.text.TextWatcher
 import android.widget.ImageView
@@ -21,6 +22,7 @@ import com.cq.iwa.core.storage.AppSettings
 import com.cq.iwa.databinding.ActivityMeterDetailInternalBinding
 import com.cq.iwa.feature.readmeter.ui.MeterDetailUi
 import com.cq.iwa.feature.readmeter.ui.MeterDetailViewModel
+import com.cq.iwa.feature.readmeter.ui.displayCode
 import com.cq.iwa.media.EnvImageNavigator
 import com.cq.iwa.replacemeter.AmapLocationHelper
 import dagger.hilt.android.AndroidEntryPoint
@@ -80,11 +82,14 @@ class InternalMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailInternalB
         binding.rvPhotos.adapter = photoAdapter
         binding.rvEnvPhotos.adapter = envAdapter
         binding.rvMoreInfo.adapter = extAdapter
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { confirmLeave { finish() } }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = confirmLeave { finish() }
+        })
         binding.btnSave.setOnClickListener { save() }
-        binding.btnPrev.setOnClickListener { viewModel.jump(false) }
-        binding.btnNext.setOnClickListener { viewModel.jump(true) }
-        binding.btnLast.setOnClickListener { viewModel.jumpLastRead() }
+        binding.btnPrev.setOnClickListener { confirmLeave { viewModel.jump(false) } }
+        binding.btnNext.setOnClickListener { confirmLeave { viewModel.jump(true) } }
+        binding.btnLast.setOnClickListener { confirmLeave { viewModel.jumpLastRead() } }
         binding.tvRemark.setOnClickListener { pickRemark() }
         binding.btnBuilding.setOnClickListener { openBuilding() }
         binding.tvPhone.setOnClickListener { callPhone() }
@@ -146,7 +151,11 @@ class InternalMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailInternalB
 
     private fun bind(ui: MeterDetailUi) {
         currentUi = ui
-        binding.tvMeterCode.text = ui.meterCode.ifBlank { getString(R.string.readmeter_placeholder) }
+        binding.tvMeterCodeLabel.setText(
+            if (ui.showClientCode) R.string.readmeter_client_code else R.string.readmeter_meter_code,
+        )
+        val code = displayCode(ui.showClientCode, ui.meterCode, ui.clientCode)
+        binding.tvMeterCode.text = code.ifBlank { getString(R.string.readmeter_placeholder) }
         binding.tvCaliber.text = ui.caliber.ifBlank { getString(R.string.readmeter_placeholder) }
         binding.tvAddress.text = ui.address.ifBlank { getString(R.string.readmeter_placeholder) }
         val moreRows = ui.extInfo.filter { it.first != "联系电话" }
@@ -172,23 +181,47 @@ class InternalMeterDetailActivity : IwaBaseActivity<ActivityMeterDetailInternalB
         binding.btnNext.isEnabled = enabled
     }
 
-    private fun save() {
+    private fun confirmLeave(onLeave: () -> Unit) {
+        if (!viewModel.hasUnsavedChanges()) {
+            onLeave()
+            return
+        }
+        IwaDialogs.confirm(
+            context = this,
+            title = getString(R.string.readmeter_dialog_tip),
+            message = getString(R.string.readmeter_unsaved_message),
+            confirmText = getString(R.string.readmeter_save_and_continue),
+            cancelText = getString(R.string.readmeter_discard),
+            onConfirm = { save(followAutoNext = false, onSaved = onLeave) },
+            onCancel = onLeave,
+        )
+    }
+
+    private fun save(followAutoNext: Boolean = true, onSaved: () -> Unit = {}) {
         viewModel.updateReading(binding.etReading.text?.toString().orEmpty())
         viewModel.updateRemark(binding.tvRemark.text?.toString().orEmpty())
         val loc = locationHelper.latLng()
         viewModel.validateAndSave(
             latitude = loc.latitude,
             longitude = loc.longitude,
+            followAutoNext = followAutoNext,
             onNeedConfirm = { tip ->
                 IwaDialogs.confirm(
                     context = this,
                     title = getString(R.string.readmeter_dialog_tip),
                     message = "$tip，是否继续保存？",
                     confirmText = getString(R.string.readmeter_continue_save),
-                    onConfirm = { viewModel.persist(loc.latitude, loc.longitude) {} },
+                    onConfirm = {
+                        viewModel.persist(
+                            loc.latitude,
+                            loc.longitude,
+                            followAutoNext = followAutoNext,
+                            onSaved = onSaved,
+                        )
+                    },
                 )
             },
-            onSaved = {},
+            onSaved = onSaved,
         )
     }
 
